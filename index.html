@@ -6,24 +6,28 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>Lysevych Oleksandr</title>
 	<meta name="theme-color" content="#ffffff" />
-	<meta name="description" content="Lysevych Oleksandr – personal website" />
-	<meta name="keywords" content="Lysevych, WildFox, Lysevych Oleksandr, WildFoxFamily, WildFoxEyes" />
+	<meta name="description" content="Lysevych Oleksandr – personal website. Creator of Berguvo, a calm, private budgeting app for Mac, iPhone and iPad." />
 	<meta name="author" content="Lysevych Oleksandr" />
 	<meta name="copyright" content="© 2011–2026 Lysevych Oleksandr">
 	<meta name="robots" content="index, follow" />
 
 	<meta property="og:title" content="Lysevych Oleksandr" />
 	<meta property="og:description" content="Lysevych Oleksandr – personal website" />
-	<meta property="og:image" content="https://raw.githubusercontent.com/Lysevych/Lysevych/main/Lysevych-logo.webp" />
-	<meta property="og:url" content="https://Lysevych.net/" />
+	<meta property="og:image" content="https://lysevych.net/img/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="Lysevych Oleksandr logo" />
+	<meta property="og:url" content="https://lysevych.net/" />
 	<meta property="og:type" content="website" />
+	<meta name="twitter:card" content="summary_large_image" />
 
-	<link rel="icon" type="image/x-icon" href="https://raw.githubusercontent.com/Lysevych/Lysevych/main/FavIcon-Lysevych.ico" />
-	<link rel="icon" type="image/png" sizes="96x96" href="https://raw.githubusercontent.com/Lysevych/Lysevych/main/FavIcon-96x96-Lysevych.png" />
-	<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/Lysevych/Lysevych/main/Apple-Touch-Icon-Lysevych.png" />
-	<link rel="icon" type="image/png" sizes="192x192" href="https://raw.githubusercontent.com/Lysevych/Lysevych/main/Android-Chrome-192x192-Lysevych.png" />
-	<link rel="icon" type="image/png" sizes="512x512" href="https://raw.githubusercontent.com/Lysevych/Lysevych/main/Android-Chrome-512x512-Lysevych.png" />
-	<link rel="canonical" href="https://Lysevych.net/" />
+	<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+	<link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96.png" />
+	<link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+	<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png" />
+	<link rel="icon" type="image/png" sizes="512x512" href="/img/icon-512.png" />
+	<link rel="canonical" href="https://lysevych.net/" />
+	<link rel="preload" as="image" href="/img/logo.webp" />
 
 	<script type="application/ld+json">
 		{
@@ -31,15 +35,26 @@
 			"@graph": [{
 				"@type": "Person",
 				"name": "Lysevych Oleksandr",
-				"url": "https://Lysevych.net/",
-				"image": "https://raw.githubusercontent.com/Lysevych/Lysevych/main/Android-Chrome-192x192-Lysevych.png",
+				"url": "https://lysevych.net/",
+				"image": "https://lysevych.net/img/icon-512.png",
 				"sameAs": [
-					"https://Lysevych.net/",
 					"https://facebook.com/Lysevych/",
 					"https://instagram.com/Lysevych.Oleksandr/",
+					"https://instagram.com/WildFoxEyes/",
 					"https://linkedin.com/in/LysevychOleksandr/"
 				],
 				"description": "Personal website of Lysevych Oleksandr."
+			}, {
+				"@type": "SoftwareApplication",
+				"name": "Berguvo",
+				"url": "https://berguvo.com/",
+				"applicationCategory": "FinanceApplication",
+				"operatingSystem": "macOS, iOS, iPadOS",
+				"author": {
+					"@type": "Person",
+					"name": "Lysevych Oleksandr",
+					"url": "https://lysevych.net/"
+				}
 			}]
 		}
 	</script>
@@ -50,7 +65,8 @@
 			margin: 0;
 			padding: 0;
 			height: 100vh;
-			width: 100vw;
+			height: 100dvh;
+			width: 100%;
 			background-color: white;
 			display: flex;
 			justify-content: center;
@@ -59,12 +75,20 @@
 			font-family: Helvetica, Arial, Sans-Serif;
 			user-select: none;
 			-webkit-user-select: none;
-			-moz-user-select: none;
-			-ms-user-select: none;
 		}
 
 		* {
 			-webkit-user-drag: none;
+		}
+
+		a:focus {
+			outline: none;
+		}
+
+		a:focus-visible {
+			outline: 2px solid #666666;
+			outline-offset: 6px;
+			border-radius: 10px;
 		}
 
 		.tooltip {
@@ -83,8 +107,6 @@
 			cursor: pointer;
 			transition: transform 1s ease;
 			display: block;
-			user-select: none;
-			-webkit-user-drag: none;
 		}
 
 		.center-image:hover {
@@ -107,9 +129,7 @@
 			opacity: 0;
 			pointer-events: none;
 			transition: opacity 1s ease;
-			user-select: none;
 			z-index: 10;
-			visibility: visible;
 		}
 
 		.tooltip-text-main.visible {
@@ -124,7 +144,6 @@
 			display: flex;
 			justify-content: center;
 			gap: clamp(20px, 1vw, 1vw);
-			user-select: none;
 		}
 
 		.social-icon {
@@ -132,8 +151,7 @@
 			filter: grayscale(100%);
 			cursor: pointer;
 			transition: transform 1s ease;
-			user-select: none;
-			-webkit-user-drag: none;
+			display: block;
 		}
 
 		.social-icon:hover {
@@ -161,10 +179,10 @@
 			opacity: 0;
 			transition: opacity 1s ease;
 			pointer-events: none;
-			visibility: visible;
 		}
 
-		.tooltip-text-social.visible {
+		.tooltip-text-social.visible,
+		.social-container a:focus-visible .tooltip-text-social {
 			opacity: 1;
 			pointer-events: auto;
 		}
@@ -193,13 +211,9 @@
 			width: 100%;
 			height: 0;
 			padding-bottom: 100%;
-			background-size: contain;
-			background-repeat: no-repeat;
-			background-position: center;
 			cursor: pointer;
 			transition: transform 1s ease;
 			display: block;
-			user-select: none;
 			position: relative;
 		}
 
@@ -217,12 +231,12 @@
 		}
 
 		.logo-layer {
-			background-image: url('https://raw.githubusercontent.com/Lysevych/Lysevych/main/Design-Lysevych-net-logo.webp');
+			background-image: url('/img/berguvo.png');
 			opacity: 1;
 		}
 
 		.paw-layer {
-			background-image: url('https://raw.githubusercontent.com/Lysevych/Lysevych/main/Paw-print.svg');
+			background-image: url('/img/paw.svg');
 			opacity: 0;
 		}
 
@@ -246,12 +260,11 @@
 			opacity: 0;
 			pointer-events: none;
 			transition: opacity 1s ease;
-			user-select: none;
 			z-index: 10;
-			visibility: visible;
 		}
 
-		.tooltip-text-top-right.visible {
+		.tooltip-text-top-right.visible,
+		.top-right-tooltip:focus-visible .tooltip-text-top-right {
 			opacity: 1;
 			pointer-events: auto;
 		}
@@ -270,7 +283,18 @@
 		@media (hover: hover) and (pointer: fine) {
 			.social-container a:hover .tooltip-text-social {
 				opacity: 1;
-				visibility: visible;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			* {
+				transition: none !important;
+			}
+
+			.center-image:hover,
+			.social-icon:hover,
+			.top-right-image:hover {
+				transform: none;
 			}
 		}
 	</style>
@@ -278,40 +302,40 @@
 
 <body>
 	<main class="tooltip">
-		<img class="center-image" src="https://raw.githubusercontent.com/Lysevych/Lysevych/main/Lysevych-logo.webp" alt="Lysevych Oleksandr" />
-		<div class="tooltip-text-main" id="tooltip">by Lysevych Oleksandr<br>© 2011–2026</div>
+		<img class="center-image" src="/img/logo.webp" width="900" height="900" alt="Lysevych Oleksandr logo" />
+		<div class="tooltip-text-main" id="tooltip">by Lysevych Oleksandr<br>© 2011–<span class="year">2026</span></div>
 	</main>
 
-	<div class="social-container">
-		<a href="https://facebook.com/Lysevych/" aria-label="Facebook profile of Lysevych Oleksandr" target="_blank" rel="me noopener noreferrer">
-			<img class="social-icon" src="https://upload.wikimedia.org/wikipedia/commons/b/b9/2023_Facebook_icon.svg" alt="FaceBook" />
+	<nav class="social-container" aria-label="Social media">
+		<a href="https://facebook.com/Lysevych/" target="_blank" rel="me noopener noreferrer">
+			<img class="social-icon" src="https://upload.wikimedia.org/wikipedia/commons/b/b9/2023_Facebook_icon.svg" alt="Facebook" />
 			<span class="tooltip-text-social">Social media profile</span>
 		</a>
-		<a href="https://instagram.com/WildFoxEyes/" aria-label="Instagram profile of Lysevych Oleksandr" target="_blank" rel="me noopener noreferrer">
-			<img class="social-icon" src="https://upload.wikimedia.org/wikipedia/commons/9/95/Instagram_logo_2022.svg" alt="InstaGram" />
+		<a href="https://instagram.com/WildFoxEyes/" target="_blank" rel="me noopener noreferrer">
+			<img class="social-icon" src="https://upload.wikimedia.org/wikipedia/commons/9/95/Instagram_logo_2022.svg" alt="Instagram" />
 			<span class="tooltip-text-social">Photos</span>
 		</a>
-		<a href="https://linkedin.com/in/LysevychOleksandr/" aria-label="LinkedIn profile of Lysevych Oleksandr" target="_blank" rel="me noopener noreferrer">
+		<a href="https://linkedin.com/in/LysevychOleksandr/" target="_blank" rel="me noopener noreferrer">
 			<img class="social-icon" src="https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.png" alt="LinkedIn" />
 			<span class="tooltip-text-social">Professional experience</span>
 		</a>
-	</div>
+	</nav>
 
-	<a href="https://Design.Lysevych.net/" aria-label="Dizaino Istorijos" rel="me noopener noreferrer">
-		<main class="top-right-tooltip">
-			<div class="top-right-image">
-				<div class="logo-layer"></div>
-				<div class="paw-layer"></div>
-			</div>
-			<div class="tooltip-text-top-right" id="tooltip-top-right">Design Insights</div>
-		</main>
+	<a class="top-right-tooltip" href="https://berguvo.com/" target="_blank" rel="noopener">
+		<span class="top-right-image">
+			<span class="logo-layer"></span>
+			<span class="paw-layer"></span>
+		</span>
+		<span class="tooltip-text-top-right" id="tooltip-top-right">Berguvo – budgeting app</span>
 	</a>
 
 	<script>
+		document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
 		document.addEventListener('contextmenu', e => e.preventDefault());
 		document.addEventListener('copy', e => e.preventDefault());
 		document.addEventListener('selectstart', e => e.preventDefault());
 		document.addEventListener('dragstart', e => e.preventDefault());
+
 		const tooltip = document.getElementById('tooltip');
 		const tooltipTrigger = document.querySelector('.tooltip');
 		const socialLinks = document.querySelectorAll('.social-container a');
@@ -322,6 +346,7 @@
 		let tooltipTimer;
 		let topRightTooltipTimer;
 		let socialTooltipTimer;
+
 		const showTooltip = () => {
 			clearTimeout(tooltipTimer);
 			tooltip.classList.add('visible');
@@ -344,54 +369,51 @@
 		};
 		const hideAllSocialTooltips = () => {
 			clearTimeout(socialTooltipTimer);
-			document.querySelectorAll('.tooltip-text-social.visible').forEach(el => {
-				el.classList.remove('visible');
-			});
+			document.querySelectorAll('.tooltip-text-social.visible').forEach(el => el.classList.remove('visible'));
 		};
+
 		tooltipTrigger.addEventListener('mouseenter', showTooltip);
 		tooltipTrigger.addEventListener('mouseleave', hideTooltip);
 		tooltipTrigger.addEventListener('touchstart', (e) => {
 			e.preventDefault();
 			tooltipVisible ? hideTooltip() : showTooltip();
 		});
+
 		topRightTooltipTrigger.addEventListener('mouseenter', showTopRightTooltip);
 		topRightTooltipTrigger.addEventListener('mouseleave', hideTopRightTooltip);
 		topRightTooltipTrigger.addEventListener('touchstart', (e) => {
+			// First tap shows the hint, second tap opens the link.
 			if (topRightTooltipVisible) {
 				hideTopRightTooltip();
 				return;
-			} else {
-				e.preventDefault();
-				showTopRightTooltip();
 			}
+			e.preventDefault();
+			showTopRightTooltip();
 		});
+
 		socialLinks.forEach(link => {
-			const tooltip = link.querySelector('.tooltip-text-social');
-			link.addEventListener('touchstart', function(e) {
-				if (tooltip.classList.contains('visible')) return;
+			const linkTooltip = link.querySelector('.tooltip-text-social');
+			link.addEventListener('touchstart', (e) => {
+				if (linkTooltip.classList.contains('visible')) return;
 				e.preventDefault();
 				hideAllSocialTooltips();
-				tooltip.classList.add('visible');
-				socialTooltipTimer = setTimeout(() => {
-					tooltip.classList.remove('visible');
-				}, 10000);
+				linkTooltip.classList.add('visible');
+				socialTooltipTimer = setTimeout(() => linkTooltip.classList.remove('visible'), 10000);
 			});
 		});
-		document.addEventListener('touchstart', function(e) {
-			const isTooltip = tooltipTrigger.contains(e.target);
-			const isTopRightTooltip = topRightTooltipTrigger.contains(e.target);
-			const isSocial = e.target.closest('.social-container a');
-			if (!isTooltip) hideTooltip();
-			if (!isTopRightTooltip) hideTopRightTooltip();
-			if (!isSocial) hideAllSocialTooltips();
+
+		document.addEventListener('touchstart', (e) => {
+			if (!tooltipTrigger.contains(e.target)) hideTooltip();
+			if (!topRightTooltipTrigger.contains(e.target)) hideTopRightTooltip();
+			if (!e.target.closest('.social-container a')) hideAllSocialTooltips();
 		});
+
+		// Logo / paw alternation in the top-right corner.
 		const fadeConfig = {
 			startDelay: 3000,
-			fadeDuration: 500,
-			logoShowDuration: 3000,
 			pawShowDuration: 1000,
 			cycleInterval: 5000,
-			pawImageUrl: 'https://raw.githubusercontent.com/Lysevych/Lysevych/main/Paw-print.svg'
+			pawImageUrl: '/img/paw.svg'
 		};
 
 		function performFadeSequence() {
@@ -411,6 +433,7 @@
 		}
 
 		function startLogoFadeAnimation() {
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 			const pawImage = new Image();
 			pawImage.onload = () => {
 				setTimeout(() => {
@@ -418,12 +441,10 @@
 					setInterval(performFadeSequence, fadeConfig.cycleInterval);
 				}, fadeConfig.startDelay);
 			};
-			pawImage.onerror = () => {
-				console.warn('Unable to upload the “paw”');
-			};
+			pawImage.onerror = () => console.warn('Unable to load the paw image');
 			pawImage.src = fadeConfig.pawImageUrl;
 		}
-		document.addEventListener('DOMContentLoaded', startLogoFadeAnimation);
+		startLogoFadeAnimation();
 	</script>
 </body>
 
