@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lysevych.net/sitemap.xml
