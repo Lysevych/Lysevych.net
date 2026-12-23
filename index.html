@@ -11,8 +11,9 @@
 	<meta name="description" content="Lysevych Oleksandr – personal website. Creator of Berguvo, a calm, private budgeting app for Mac, iPhone and iPad." />
 	<meta name="author" content="Lysevych Oleksandr" />
 	<meta name="copyright" content="© 2011–2026 Lysevych Oleksandr">
-	<meta name="robots" content="index, follow" />
+	<meta name="robots" content="index, follow, max-image-preview:large" />
 
+	<meta property="og:site_name" content="Lysevych Oleksandr" />
 	<meta property="og:title" content="Lysevych Oleksandr" />
 	<meta property="og:description" content="Lysevych Oleksandr – personal website" />
 	<meta property="og:image" content="https://lysevych.net/img/og-image.png" />
@@ -33,31 +34,59 @@
 
 	<script type="application/ld+json">
 		{
-			"@context": "https://schema.org/",
-			"@graph": [{
-				"@type": "Person",
-				"name": "Lysevych Oleksandr",
-				"url": "https://lysevych.net/",
-				"image": "https://lysevych.net/img/icon-512.png",
-				"sameAs": [
-					"https://facebook.com/Lysevych/",
-					"https://instagram.com/Lysevych.Oleksandr/",
-					"https://instagram.com/WildFoxEyes/",
-					"https://linkedin.com/in/LysevychOleksandr/"
-				],
-				"description": "Personal website of Lysevych Oleksandr."
-			}, {
-				"@type": "SoftwareApplication",
-				"name": "Berguvo",
-				"url": "https://berguvo.com/",
-				"applicationCategory": "FinanceApplication",
-				"operatingSystem": "macOS, iOS, iPadOS",
-				"author": {
-					"@type": "Person",
+			"@context": "https://schema.org",
+			"@graph": [
+				{
+					"@type": "WebSite",
+					"@id": "https://lysevych.net/#website",
 					"name": "Lysevych Oleksandr",
-					"url": "https://lysevych.net/"
+					"alternateName": [
+						"Oleksandr Lysevych",
+						"Lysevych.net",
+						"lysevych.net"
+					],
+					"url": "https://lysevych.net/",
+					"inLanguage": "en",
+					"publisher": {
+						"@id": "https://lysevych.net/#person"
+					}
+				},
+				{
+					"@type": "ProfilePage",
+					"@id": "https://lysevych.net/#page",
+					"name": "Lysevych Oleksandr",
+					"url": "https://lysevych.net/",
+					"dateModified": "2026-12-23T12:00:00+02:00",
+					"isPartOf": {
+						"@id": "https://lysevych.net/#website"
+					},
+					"mainEntity": {
+						"@id": "https://lysevych.net/#person"
+					}
+				},
+				{
+					"@type": "Person",
+					"@id": "https://lysevych.net/#person",
+					"name": "Lysevych Oleksandr",
+					"alternateName": [
+						"Oleksandr Lysevych",
+						"Олександр Лисевич"
+					],
+					"url": "https://lysevych.net/",
+					"image": "https://lysevych.net/img/icon-512.png",
+					"brand": {
+						"@type": "Brand",
+						"name": "Berguvo",
+						"url": "https://berguvo.com/"
+					},
+					"sameAs": [
+						"https://facebook.com/Lysevych/",
+						"https://instagram.com/Lysevych.Oleksandr/",
+						"https://instagram.com/WildFoxEyes/",
+						"https://linkedin.com/in/LysevychOleksandr/"
+					]
 				}
-			}]
+			]
 		}
 	</script>
 
@@ -105,6 +134,10 @@
 			z-index: 100;
 		}
 
+		h1 {
+			margin: 0;
+		}
+
 		.center-image {
 			width: 100%;
 			height: auto;
@@ -137,6 +170,7 @@
 
 		.social-icon {
 			width: clamp(50px, 3vw, 3vw);
+			height: auto;
 			filter: grayscale(100%);
 			cursor: pointer;
 			display: block;
@@ -304,14 +338,8 @@
 				width: min(max(250px, 30vw), 45dvh);
 			}
 
-			.social-container,
-			.bottom-images {
+			.social-container {
 				bottom: 14px;
-			}
-
-			.bottom-images {
-				width: 70px;
-				height: 70px;
 			}
 
 			.tooltip-text-main {
@@ -363,21 +391,21 @@
 
 <body>
 	<main class="tooltip">
-		<img class="center-image" src="/img/logo.webp" width="900" height="900" alt="Lysevych Oleksandr logo" />
+		<h1><img class="center-image" src="/img/logo.webp" width="900" height="900" alt="Lysevych Oleksandr" /></h1>
 		<div class="tooltip-text-main" id="tooltip">by Lysevych Oleksandr<br>© 2011–<span class="year">2026</span></div>
 	</main>
 
 	<nav class="social-container" aria-label="Social media">
 		<a href="https://facebook.com/Lysevych/" target="_blank" rel="me noopener noreferrer">
-			<img class="social-icon" src="https://upload.wikimedia.org/wikipedia/commons/b/b9/2023_Facebook_icon.svg" alt="Facebook" />
+			<img class="social-icon" width="50" height="50" src="https://upload.wikimedia.org/wikipedia/commons/b/b9/2023_Facebook_icon.svg" alt="Facebook" />
 			<span class="tooltip-text-social">Social media profile</span>
 		</a>
 		<a href="https://instagram.com/WildFoxEyes/" target="_blank" rel="me noopener noreferrer">
-			<img class="social-icon" src="/img/instagram.svg" alt="Instagram" />
+			<img class="social-icon" width="50" height="50" src="/img/instagram.svg" alt="Instagram" />
 			<span class="tooltip-text-social">Photos</span>
 		</a>
 		<a href="https://linkedin.com/in/LysevychOleksandr/" target="_blank" rel="me noopener noreferrer">
-			<img class="social-icon" src="https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.png" alt="LinkedIn" />
+			<img class="social-icon" width="50" height="50" src="https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.png" alt="LinkedIn" />
 			<span class="tooltip-text-social">Professional experience</span>
 		</a>
 	</nav>
