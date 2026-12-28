@@ -1,5 +1,7 @@
 # Several times an hour (GitHub starts some of them late or not at all), writes the weather of every time zone's main city to weather.json on the separate "weather" branch.
 # Both sites read that file, so the main branch and the published pages are not touched.
+# GitHub's own schedule is unreliable, so every run also starts the next one: the job "next" waits in the environment "weather-pause",
+# whose wait timer (Settings > Environments) is 30 minutes. The wait is GitHub's, no machine runs meanwhile. The schedule only revives the chain.
 name: Weather
 on:
   schedule:
@@ -8,12 +10,19 @@ on:
 permissions:
   contents: write
   actions: write
-concurrency: weather
+# A new run takes over from the one that waits, so there is always a single chain.
+concurrency:
+  group: weather
+  cancel-in-progress: true
 jobs:
   weather:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      started: ${{ steps.clock.outputs.started }}
     steps:
+      - id: clock
+        run: echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get install -qy tzdata-legacy > /dev/null || true
@@ -30,3 +39,22 @@ jobs:
       - run: case "$(date +%d)" in 01|15) gh api -X PUT "repos/${{ github.repository }}/actions/workflows/weather.yml/enable";; esac
         env:
           GH_TOKEN: ${{ github.token }}
+  next:
+    needs: weather
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: weather-pause
+      deployment: false # no entry among the deployments of the site
+    steps:
+      # Without the timer the chain would spin, so it stops here if there was no pause.
+      - run: |
+          if [ $(( $(date +%s) - STARTED )) -lt 600 ]; then
+            echo "::warning::No pause: set the wait timer of the environment weather-pause to 30 minutes."
+          else
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/weather.yml/dispatches" -f ref=main
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STARTED: ${{ needs.weather.outputs.started }}
