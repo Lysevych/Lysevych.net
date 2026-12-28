@@ -1,0 +1,27 @@
+# Twice an hour, writes the weather of every time zone's main city to weather.json on the separate "weather" branch.
+# Both sites read that file, so the main branch and the published pages are not touched.
+name: Weather
+on:
+  schedule:
+    - cron: "8,38 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: weather
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get install -qy tzdata-legacy > /dev/null || true
+          python3 -m venv /tmp/python
+          /tmp/python/bin/pip install -q eccodes==2.51.0 numpy
+          mkdir /tmp/weather
+          /tmp/python/bin/python .github/weather.py /tmp/weather/weather.json
+          cd /tmp/weather
+          git init -q -b weather
+          git add weather.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Weather"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" weather
