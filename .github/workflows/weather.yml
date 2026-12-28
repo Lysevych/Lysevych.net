@@ -1,9 +1,9 @@
-# Twice an hour, writes the weather of every time zone's main city to weather.json on the separate "weather" branch.
+# Several times an hour (GitHub starts some of them late or not at all), writes the weather of every time zone's main city to weather.json on the separate "weather" branch.
 # Both sites read that file, so the main branch and the published pages are not touched.
 name: Weather
 on:
   schedule:
-    - cron: "8,38 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -26,7 +26,7 @@ jobs:
           git add weather.json
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Weather"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" weather
-      # GitHub switches a schedule off after 60 quiet days; switching it on again each time keeps it going.
-      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/weather.yml/enable"
+      # GitHub switches a schedule off after 60 quiet days; switching it on again twice a month keeps it going.
+      - run: case "$(date +%d)" in 01|15) gh api -X PUT "repos/${{ github.repository }}/actions/workflows/weather.yml/enable";; esac
         env:
           GH_TOKEN: ${{ github.token }}
