@@ -43,7 +43,7 @@ jobs:
     needs: weather
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     environment:
       name: weather-pause
       deployment: false # no entry among the deployments of the site
@@ -53,7 +53,11 @@ jobs:
           if [ $(( $(date +%s) - STARTED )) -lt 600 ]; then
             echo "::warning::No pause: set the wait timer of the environment weather-pause to 30 minutes."
           else
-            gh api -X POST "repos/${{ github.repository }}/actions/workflows/weather.yml/dispatches" -f ref=main
+            for pause in 15 30 60 90 0; do
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/weather.yml/dispatches" -f ref=main && exit 0
+              sleep $pause
+            done
+            exit 1
           fi
         env:
           GH_TOKEN: ${{ github.token }}
