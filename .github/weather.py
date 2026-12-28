@@ -1,9 +1,11 @@
-"""Writes weather.json: the weather now in the main city of every time zone. The sites read it by the visitor's zone.
+"""Writes weather.json: the weather in the main city of every time zone, now and for the two days ahead.
+The sites read it by the visitor's zone. They show the weather now while it is fresh, and the outlook when GitHub is late with a new file.
 
 Two sources, both free data of the US weather service (NOAA):
 - the latest airport reports (METAR), where an airport within 100 km has a fresh one;
-- the GFS model for the rest, such as Kyiv, whose airports are silent.
+- the GFS model for the rest, such as Kyiv, whose airports are silent, and for the days ahead.
 """
+import concurrent.futures
 import csv
 import datetime
 import gzip
@@ -18,13 +20,22 @@ import urllib.request
 
 REPORTS = "https://aviationweather.gov/data/cache/metars.cache.csv.gz"
 MODEL = "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{0:%Y%m%d}/{0:%H}/atmos/gfs.t{0:%H}z.pgrb2.0p25.f{1:03d}"
+PUBLISHED = "https://raw.githubusercontent.com/Lysevych/Lysevych.net/weather/weather.json"
+STEP = 3  # hours between two points of the outlook
+AHEAD = 48  # hours
 ZONES = "/usr/share/zoneinfo/"
 
 
 def get(url, **headers):
     request = urllib.request.Request(url, headers={"User-Agent": "lysevych.net weather background", **headers})
-    with urllib.request.urlopen(request, timeout=60) as answer:
-        return answer.read()
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as answer:
+                return answer.read()
+        except OSError as trouble:
+            if attempt == 2 or getattr(trouble, "code", 500) < 500:
+                raise
+            time.sleep(3)
 
 
 def read(raw):
@@ -101,54 +112,75 @@ def reports():
     return found
 
 
-def model(places):
-    """The same for any place, from the newest GFS run that has the present hour."""
-    import eccodes
-
+def newest():
+    """The newest GFS run that already reaches to the end of the outlook, and how many hours ago it began."""
     now = datetime.datetime.now(datetime.timezone.utc).replace(minute=0, second=0, microsecond=0)
     run = now - datetime.timedelta(hours=now.hour % 6)
-    for _ in range(4):
+    for _ in range(5):
         hour = int((now - run).total_seconds() // 3600)
-        url = MODEL.format(run, hour)
         try:
-            index = get(url + ".idx").decode().splitlines()
-            break
+            get(MODEL.format(run, hour + AHEAD) + ".idx")
+            return now, run, hour
         except urllib.error.HTTPError:
             run -= datetime.timedelta(hours=6)
-    else:
-        raise RuntimeError("no GFS run found")
+    raise RuntimeError("no GFS run found")
+
+
+WANTED = {
+    "VIS:surface": "sight", "UGRD:10 m above ground": "u", "VGRD:10 m above ground": "v", "PRATE:surface": "rate",
+    "CSNOW:surface": "snow", "CRAIN:surface": "rain", "CICEP:surface": "ice", "CFRZR:surface": "glaze",
+    "TCDC:entire atmosphere": "cloud",
+}
+
+
+def download(url, hour):
+    """The wanted fields of one hour, still packed."""
+    index = get(url + ".idx").decode().splitlines()
     when = f"{hour} hour fcst" if hour else "anl"
-    wanted = {
-        "VIS:surface": "sight", "UGRD:10 m above ground": "u", "VGRD:10 m above ground": "v", "PRATE:surface": "rate",
-        "CSNOW:surface": "snow", "CRAIN:surface": "rain", "CICEP:surface": "ice", "CFRZR:surface": "glaze",
-        "TCDC:entire atmosphere": "cloud",
-    }
-    fields = {}
+    packed = {}
     for line, following in zip(index, index[1:] + [None]):
         _, start, _, name, level, moment = line.split(":")[:6]
-        key = wanted.get(f"{name}:{level}")
+        key = WANTED.get(f"{name}:{level}")
         if key and moment == when:
             end = int(following.split(":")[1]) - 1 if following else ""
-            message = eccodes.codes_new_from_message(get(url, Range=f"bytes={start}-{end}"))
-            fields[key] = eccodes.codes_get_values(message)
-            eccodes.codes_release(message)
-    if missing := set(wanted.values()) - set(fields):
+            packed[key] = get(url, Range=f"bytes={start}-{end}")
+    if missing := set(WANTED.values()) - set(packed):
         raise RuntimeError(f"GFS lacks {missing}")
-    found = {}
-    for name, (lat, lon) in places.items():
-        spot = round((90 - lat) * 4) * 1440 + round(lon % 360 * 4) % 1440
-        at = {key: float(values[spot]) for key, values in fields.items()}
-        rate = at["rate"] * 3600  # millimetres an hour
-        if rate >= 0.1:
-            size = "light" if rate < 0.5 else "heavy" if rate > 4 else ""
-            wet, white = at["rain"] or at["glaze"], at["snow"]
-            code = size + ("sleet" if at["ice"] or (wet and white) else "snow" if white else "rain")
-        elif at["sight"] < 1000:
-            code = "fog"
-        else:
-            code = ["clearsky", "fair", "partlycloudy", "cloudy"][sum(at["cloud"] > step for step in (15, 40, 80))]
-        found[name] = code, round(math.hypot(at["u"], at["v"]), 1)
-    return found
+    return packed
+
+
+def word(at):
+    """The word and the wind from the fields of one place."""
+    rate = at["rate"] * 3600  # millimetres an hour
+    if rate >= 0.1:
+        size = "light" if rate < 0.5 else "heavy" if rate > 4 else ""
+        wet, white = at["rain"] or at["glaze"], at["snow"]
+        code = size + ("sleet" if at["ice"] or (wet and white) else "snow" if white else "rain")
+    elif at["sight"] < 1000:
+        code = "fog"
+    else:
+        code = ["clearsky", "fair", "partlycloudy", "cloudy"][sum(at["cloud"] > step for step in (15, 40, 80))]
+    return code, round(math.hypot(at["u"], at["v"]), 1)
+
+
+def model(places):
+    """For every place the word and the wind now and at each step ahead, and the time of the first of them."""
+    import eccodes
+
+    now, run, hour = newest()
+    spots = {name: round((90 - lat) * 4) * 1440 + round(lon % 360 * 4) % 1440 for name, (lat, lon) in places.items()}
+    found = {name: [] for name in places}
+    hours = range(hour, hour + AHEAD + 1, STEP)
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+        for packed in pool.map(lambda h: download(MODEL.format(run, h), h), hours):
+            fields = {}
+            for key, data in packed.items():
+                message = eccodes.codes_new_from_message(data)
+                fields[key] = eccodes.codes_get_values(message)
+                eccodes.codes_release(message)
+            for name, spot in spots.items():
+                found[name].append(word({key: float(values[spot]) for key, values in fields.items()}))
+    return int(now.timestamp()), found
 
 
 def main(target):
@@ -159,16 +191,29 @@ def main(target):
         away, code, wind = min((distance(place, spot), code, wind) for spot, code, wind in near)
         if away < 100:
             weather[name] = code, wind
-    rest = {name: place for name, place in places.items() if name not in weather}
-    print(len(weather), "zones from airports,", len(rest), "from the model")
+    print(len(weather), "zones from airports,", len(places) - len(weather), "from the model")
     try:
-        weather.update(model(rest))
-    except Exception as trouble:  # the airports alone are still worth saving
+        start, ahead = model(places)
+        codes = sorted({code for steps in ahead.values() for code, _ in steps})
+        digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+        # The outlook of a place is two short texts, a character for each step: the number of the word in "codes", and the wind.
+        result = {
+            name: [
+                *weather.get(name, steps[0]), *(round(v, 1) for v in places[name]),
+                "".join(digits[codes.index(code)] for code, _ in steps),
+                "".join(digits[min(35, round(wind))] for _, wind in steps),
+            ]
+            for name, steps in ahead.items()
+        }
+        outlook = {"from": start, "step": STEP * 3600, "codes": codes}
+    except Exception as trouble:  # the airports are still worth saving, next to the outlook of the last file
         print("::warning::No model data:", trouble)
-    result = {name: [*weather[name], *(round(v, 1) for v in places[name])] for name in weather}
+        last = json.loads(get(PUBLISHED))
+        outlook = {key: last[key] for key in ("from", "step", "codes")}
+        result = {name: [*weather.get(name, zone[:2]), *zone[2:]] for name, zone in last["zones"].items() if name in places}
     result.update({name: new for name, new in old.items() if new in result})
     with open(target, "w") as out:
-        json.dump({"time": int(time.time()), "zones": result}, out, separators=(",", ":"))
+        json.dump({"time": int(time.time()), **outlook, "zones": result}, out, separators=(",", ":"))
 
 
 if __name__ == "__main__":
