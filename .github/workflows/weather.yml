@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency: weather
 jobs:
   weather:
@@ -25,3 +26,7 @@ jobs:
           git add weather.json
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Weather"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" weather
+      # GitHub switches a schedule off after 60 quiet days; switching it on again each time keeps it going.
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/weather.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
